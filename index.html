@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloom & Petals | Online Flower Shop</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--pink:#e85d8e;--dark:#292329;--light:#fff7fa;--muted:#777;--card:#fff;--border:#eee}
+body{font-family:Arial,Helvetica,sans-serif;background:var(--light);color:var(--dark);line-height:1.5}
+button,input{font:inherit}
+button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--border)}
+.nav{max-width:1150px;margin:auto;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.logo{font-size:24px;font-weight:800;color:var(--pink)}
+.logo span{color:#333}
+.nav-actions{display:flex;align-items:center;gap:10px}
+.cart-btn{border:0;background:var(--dark);color:#fff;padding:10px 15px;border-radius:25px}
+.cart-count{background:var(--pink);padding:2px 7px;border-radius:50%;margin-left:4px}
+.hero{max-width:1150px;margin:auto;padding:70px 20px 45px;display:grid;grid-template-columns:1.1fr .9fr;gap:35px;align-items:center}
+.badge{display:inline-block;background:#ffe1eb;color:#b52e62;padding:7px 12px;border-radius:20px;font-weight:bold;font-size:13px;margin-bottom:14px}
+.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.03;margin-bottom:18px}
+.hero h1 span{color:var(--pink)}
+.hero p{color:var(--muted);font-size:18px;max-width:560px;margin-bottom:24px}
+.hero-btn{border:0;background:var(--pink);color:white;padding:13px 21px;border-radius:25px;font-weight:bold}
+.hero-art{min-height:340px;border-radius:30px;background:linear-gradient(135deg,#ffdce8,#fff0f5);display:flex;align-items:center;justify-content:center;font-size:130px;box-shadow:0 15px 35px #e8bfd0}
+.section{max-width:1150px;margin:auto;padding:30px 20px 70px}
+.section-title{text-align:center;font-size:32px;margin-bottom:25px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-bottom:25px}
+.search{flex:1;min-width:220px;padding:12px 15px;border:1px solid var(--border);border-radius:25px;background:white;outline:none}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{border:1px solid #ddd;background:white;padding:10px 14px;border-radius:20px}
+.filter.active,.filter:hover{background:var(--pink);color:white;border-color:var(--pink)}
+.products{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;overflow:hidden;transition:.2s;box-shadow:0 5px 18px #00000008}
+.card:hover{transform:translateY(-4px);box-shadow:0 12px 25px #00000012}
+.flower-img{height:190px;background:#fff0f5;display:flex;align-items:center;justify-content:center;font-size:82px}
+.info{padding:16px}
+.info h3{margin-bottom:5px}
+.category{font-size:12px;color:var(--pink);font-weight:bold;text-transform:uppercase}
+.price{font-size:19px;font-weight:bold;margin:10px 0}
+.add{width:100%;border:0;background:var(--dark);color:white;padding:10px;border-radius:9px}
+.add:hover{background:var(--pink)}
+.empty{text-align:center;color:var(--muted);grid-column:1/-1;padding:30px}
+footer{background:var(--dark);color:white;text-align:center;padding:25px}
+.overlay{display:none;position:fixed;inset:0;background:#0008;z-index:30}
+.overlay.show{display:block}
+.cart-panel{position:fixed;right:0;top:0;height:100%;width:min(430px,100%);background:white;z-index:31;padding:22px;transform:translateX(100%);transition:.25s;overflow:auto}
+.cart-panel.show{transform:translateX(0)}
+.cart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.close{border:0;background:#eee;border-radius:50%;width:34px;height:34px}
+.cart-item{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--border);padding:13px 0}
+.cart-emoji{font-size:42px;background:#fff0f5;border-radius:10px;padding:8px}
+.cart-details{flex:1}
+.qty{display:flex;gap:8px;align-items:center;margin-top:5px}
+.qty button{border:1px solid #ddd;background:white;width:25px;height:25px;border-radius:5px}
+.remove{border:0;background:none;color:#d33;font-size:12px}
+.total{display:flex;justify-content:space-between;font-size:21px;font-weight:bold;margin:22px 0}
+.checkout{width:100%;border:0;background:var(--pink);color:white;padding:13px;border-radius:10px;font-weight:bold}
+@media(max-width:900px){.products{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero-art{min-height:250px}}
+@media(max-width:520px){.products{grid-template-columns:1fr}.nav{padding:12px 15px}.hero{padding-top:45px}.section{padding-left:15px;padding-right:15px}.hero-art{font-size:90px}}
+</style>
+</head>
+<body>
+
+<header>
+  <nav class="nav">
+    <div class="logo">Bloom <span>&</span> Petals 🌸</div>
+    <div class="nav-actions">
+      <button class="cart-btn" onclick="openCart()">🛒 Cart <span class="cart-count" id="cartCount">0</span></button>
+    </div>
+  </nav>
+</header>
+
+<main>
+<section class="hero">
+  <div>
+    <span class="badge">Fresh flowers • Same-day delivery</span>
+    <h1>Send a little <span>happiness.</span></h1>
+    <p>Beautiful flowers for birthdays, anniversaries, celebrations and all the little moments that deserve something special.</p>
+    <button class="hero-btn" onclick="document.getElementById('shop').scrollIntoView({behavior:'smooth'})">Shop Flowers →</button>
+  </div>
+  <div class="hero-art">💐🌷🌹</div>
+</section>
+
+<section class="section" id="shop">
+  <h2 class="section-title">Our Flower Collection</h2>
+  <div class="controls">
+    <input class="search" id="search" placeholder="🔍 Search flowers..." oninput="renderProducts()">
+    <div class="filters">
+      <button class="filter active" onclick="setCategory('All',this)">All</button>
+      <button class="filter" onclick="setCategory('Roses',this)">Roses</button>
+      <button class="filter" onclick="setCategory('Bouquets',this)">Bouquets</button>
+      <button class="filter" onclick="setCategory('Lilies',this)">Lilies</button>
+      <button class="filter" onclick="setCategory('Gifts',this)">Gifts</button>
+    </div>
+  </div>
+  <div class="products" id="products"></div>
+</section>
+</main>
+
+<footer>© 2026 Bloom & Petals • Made with 🌷</footer>
+
+<div class="overlay" id="overlay" onclick="closeCart()"></div>
+<aside class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <h2>Your Cart 🛒</h2>
+    <button class="close" onclick="closeCart()">✕</button>
+  </div>
+  <div id="cartItems"></div>
+  <div class="total"><span>Total</span><span id="cartTotal">₹0</span></div>
+  <button class="checkout" onclick="checkout()">Proceed to Checkout</button>
+</aside>
+
+<script>
+const products=[
+ {id:1,name:"Red Rose Bouquet",category:"Roses",price:799,emoji:"🌹"},
+ {id:2,name:"Pink Rose Bliss",category:"Roses",price:899,emoji:"🌷"},
+ {id:3,name:"Sunshine Bouquet",category:"Bouquets",price:999,emoji:"💐"},
+ {id:4,name:"Elegant Lily Vase",category:"Lilies",price:1099,emoji:"🌸"},
+ {id:5,name:"Spring Tulip Mix",category:"Bouquets",price:1199,emoji:"🌷"},
+ {id:6,name:"White Lily Love",category:"Lilies",price:949,emoji:"🪷"},
+ {id:7,name:"Birthday Flower Box",category:"Gifts",price:1299,emoji:"🎁"},
+ {id:8,name:"Sweetheart Roses",category:"Gifts",price:1499,emoji:"💝"}
+];
+
+let category="All";
+let cart=JSON.parse(localStorage.getItem("flowerCart")||"[]");
+
+function money(n){return "₹"+n.toLocaleString("en-IN")}
+
+function setCategory(value,btn){
+ category=value;
+ document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));
+ btn.classList.add("active");
+ renderProducts();
+}
+
+function renderProducts(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>
+   (category==="All"||p.category===category)&&p.name.toLowerCase().includes(q)
+ );
+ document.getElementById("products").innerHTML=list.length?list.map(p=>`
+   <article class="card">
+     <div class="flower-img">${p.emoji}</div>
+     <div class="info">
+       <div class="category">${p.category}</div>
+       <h3>${p.name}</h3>
+       <div class="price">${money(p.price)}</div>
+       <button class="add" onclick="addToCart(${p.id})">Add to Cart</button>
+     </div>
+   </article>`).join(""):`<div class="empty">No flowers found 🌱</div>`;
+}
+
+function addToCart(id){
+ const item=cart.find(x=>x.id===id);
+ if(item)item.qty++;
+ else cart.push({id,qty:1});
+ saveCart();
+ openCart();
+}
+
+function changeQty(id,delta){
+ const item=cart.find(x=>x.id===id);
+ if(!item)return;
+ item.qty+=delta;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+ saveCart();
+}
+
+function removeItem(id){
+ cart=cart.filter(x=>x.id!==id);
+ saveCart();
+}
+
+function saveCart(){
+ localStorage.setItem("flowerCart",JSON.stringify(cart));
+ renderCart();
+}
+
+function renderCart(){
+ const count=cart.reduce((sum,x)=>sum+x.qty,0);
+ document.getElementById("cartCount").textContent=count;
+ const items=document.getElementById("cartItems");
+ if(!cart.length){
+   items.innerHTML='<p style="text-align:center;color:#777;padding:30px">Your cart is empty 🌸</p>';
+   document.getElementById("cartTotal").textContent="₹0";
+   return;
+ }
+ let total=0;
+ items.innerHTML=cart.map(item=>{
+   const p=products.find(x=>x.id===item.id);
+   total+=p.price*item.qty;
+   return `<div class="cart-item">
+     <div class="cart-emoji">${p.emoji}</div>
+     <div class="cart-details">
+       <strong>${p.name}</strong>
+       <div>${money(p.price)} × ${item.qty}</div>
+       <div class="qty">
+         <button onclick="changeQty(${p.id},-1)">−</button>
+         <span>${item.qty}</span>
+         <button onclick="changeQty(${p.id},1)">+</button>
+         <button class="remove" onclick="removeItem(${p.id})">Remove</button>
+       </div>
+     </div>
+   </div>`;
+ }).join("");
+ document.getElementById("cartTotal").textContent=money(total);
+}
+
+function openCart(){
+ document.getElementById("cartPanel").classList.add("show");
+ document.getElementById("overlay").classList.add("show");
+ renderCart();
+}
+function closeCart(){
+ document.getElementById("cartPanel").classList.remove("show");
+ document.getElementById("overlay").classList.remove("show");
+}
+function checkout(){
+ if(!cart.length){alert("Your cart is empty!");return}
+ alert("Demo checkout successful! 🌸\nThank you for shopping with Bloom & Petals.");
+ cart=[];
+ saveCart();
+ closeCart();
+}
+
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
